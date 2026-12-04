@@ -47,8 +47,8 @@ class BaseBackend(object):
         # forward conversion (NetJSON > native configuration)
         if config is not None:
             # perform deepcopy to avoid modifying the original config argument
-            config = deepcopy(self._load(config))
-            self.config = self._merge_config(config, templates)
+            config = deepcopy(self._load(config, context))
+            self.config = self._merge_config(config, templates, context)
             self.config = self._evaluate_vars(self.config, context)
         # backward conversion (native configuration > NetJSON)
         elif native is not None:
@@ -59,11 +59,13 @@ class BaseBackend(object):
                 "passed during the initialization of the backend"
             )
 
-    def _load(self, config):
+    def _load(self, config, context=None):
         """
         Loads config from string or dict
         """
         if isinstance(config, str):
+            if context:
+                config=evaluate_vars(config,context)
             try:
                 config = json.loads(config)
             except ValueError:
@@ -74,7 +76,7 @@ class BaseBackend(object):
             )
         return config
 
-    def _merge_config(self, config, templates):
+    def _merge_config(self, config, templates, context=None):
         """
         Merges config with templates
         """
@@ -87,7 +89,7 @@ class BaseBackend(object):
         result = {}
         config_list = templates + [config]
         for merging in config_list:
-            merging = self._load(merging)
+            merging = self._load(merging, context)
             result = merge_config(
                 result, merging, self._get_merge_config_identifiers(merging)
             )

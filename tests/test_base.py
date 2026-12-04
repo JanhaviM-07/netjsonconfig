@@ -79,3 +79,12 @@ class TestBase(unittest.TestCase):
                 with self.assertRaises(ValidationError) as context:
                     b.validate()
                 self.assertIn("Invalid file path", context.exception.message)
+
+    def test_evaluate_vars_before_json_parse(self):
+        config= '{"port":{{ port }}, "enabled":{{ enabled }}, "name": "{{ name }}"}'
+        context={ "port": 1800, "enabled": True, "name": "p1"}
+        backend=BaseBackend(config, context=context)
+        self.assertEqual(
+            backend.config,
+            {"port":1800,"enabled":True, "name":"p1"}
+        )

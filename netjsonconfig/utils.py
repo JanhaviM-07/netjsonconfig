@@ -1,4 +1,5 @@
 import re
+import json
 from collections import OrderedDict
 from copy import deepcopy
 
@@ -146,7 +147,12 @@ def evaluate_vars(data, context=None):
             else:
                 pattern = var_pattern
             if var in context:
-                data = re.sub(pattern, str(context[var]), data)
+                value=context[var]
+                if isinstance(value,(bool,list,dict)) or value is None:
+                    replacement=json.dumps(value)
+                else:
+                    replacement=str(value)
+                data=re.sub(pattern,replacement,data)
     return data
 
 
